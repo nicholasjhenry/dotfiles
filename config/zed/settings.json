@@ -135,6 +135,8 @@
   "colorize_brackets": true,
   "vim_mode": true,
   "ui_font_size": 16,
+  // Agent panel thread text (falls back to ui_font_size when unset)
+  "agent_ui_font_size": 18,
   "buffer_font_size": 14.0,
   "buffer_font_family": ".ZedMono",
   "show_wrap_guides": true,
