@@ -6,7 +6,7 @@
 # can be inspected or passed to other tools.
 #
 # USAGE
-#   pr_json <pr-number>
+#   pr-json <pr-number>
 #
 # ARGUMENTS
 #   pr-number   The integer pull request number (e.g. 42).
@@ -15,13 +15,13 @@
 #   ./tmp/pr-<pr-number>.json
 #
 # EXAMPLES
-#   pr_json 42
+#   pr-json 42
 #   cat tmp/pr-42.json | jq '.comments'
 #
 # DEPENDENCIES
 #   gh  — GitHub CLI (https://cli.github.com)
 #
-function pr_json() {
+function pr-json() {
   local pr_number=$1
   local repo
   local target_path="$PWD/tmp/pr-$pr_number.json"

@@ -71,8 +71,8 @@ Function with usage block (`config/zsh/aliases` — pattern to follow for non-tr
 # Fetch all comments... for a pull request and write them to ./tmp/pr-<number>.json.
 #
 # USAGE
-#   pr_json <pr-number>
-function pr_json() { ... }
+#   pr-json <pr-number>
+function pr-json() { ... }
 ~~~
 
 ## Do NOT

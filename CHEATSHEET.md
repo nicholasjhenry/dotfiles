@@ -77,12 +77,12 @@ mv ~dl/report.pdf .
 | `gcan` | `git commit --amend --no-edit` |
 | `changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
 | `changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
-| `pr_json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
+| `pr-json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
 | `ghciw` | Watch the current GH Actions run, then macOS-notify on finish |
 
 ```sh
 changed-tests | xargs mix test --seed 0 --max-failures 1
-pr_json 42 && jq '.comments' tmp/pr-42.json
+pr-json 42 && jq '.comments' tmp/pr-42.json
 ```
 
 ### Elixir / BEAM
@@ -101,7 +101,7 @@ flaker 30 apps/engine/test/engine/listings_test.exs:2165
 | Type | Get |
 | --- | --- |
 | `gpg-test` | Smoke-test GPG signing with a 30s timeout — run it first when a commit fails with an opaque signing error |
-| `claude_models` | List Anthropic model IDs for `$ANTHROPIC_API_KEY` |
+| `claude-models` | List Anthropic model IDs for `$ANTHROPIC_API_KEY` |
 
 ---
 

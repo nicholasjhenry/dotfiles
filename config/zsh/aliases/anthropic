@@ -5,14 +5,14 @@
 # absent here will silently fail to bind in settings.json.
 #
 # USAGE
-#   claude_models
+#   claude-models
 #
 # DEPENDENCIES
 #   curl, jq, and $ANTHROPIC_API_KEY (set in ~/.config/secrets/shrc)
 #
-function claude_models() {
+function claude-models() {
   if [[ -z "$ANTHROPIC_API_KEY" ]]; then
-    echo "claude_models: ANTHROPIC_API_KEY is not set" >&2
+    echo "claude-models: ANTHROPIC_API_KEY is not set" >&2
     return 1
   fi
   curl -fsS "https://api.anthropic.com/v1/models?limit=1000" \
