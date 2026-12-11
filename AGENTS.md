@@ -75,14 +75,22 @@ if ! grep -Fqs "$text" "$zshrc"; then
 fi
 ~~~
 
-Function with usage block (`config/zsh/commands/github` — pattern to follow for non-trivial custom commands):
+Script doc header (`local/bin/gh-pr-json` — pattern to follow for custom commands; `cmds` shows the first sentence and groups by `Context:`):
 
 ~~~sh
-# Fetch all comments... for a pull request and write them to ./tmp/pr-<number>.json.
+#!/usr/bin/env bash
 #
-# USAGE
-#   gh-pr-json <pr-number>
-function gh-pr-json() { ... }
+# Print a pull request's body, comments, reviews, and metadata as one JSON
+# object.
+#
+# Usage:
+#
+#    gh-pr-json [PR]   # number, URL, or branch; omitted, the current branch's PR
+#
+# Context: github
+#
+
+set -euo pipefail
 ~~~
 
 ## Do NOT

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#
+# Print a pull request's body, comments, reviews, and metadata as one JSON
+# object.
+#
+# Inline review comments come from a separate REST endpoint, so they are
+# merged in as `reviewComments`, fetched across all pages (the API returns 30
+# per page).
+#
+# Usage:
+#
+#    gh-pr-json [PR]   # number, URL, or branch; omitted, the current branch's PR
+#
+# Example:
+#
+#    gh-pr-json 42 | jq '.reviewComments[].body'
+#    gh-pr-json 42 >tmp/pr-42.json
+#
+# Context: github
+#
+
+set -euo pipefail
+
+pr=$(gh pr view ${1:+"$1"} --json url,number,title,author,body,comments,reviews,reviewRequests)
+
+# Built from the PR URL, not gh's {owner}/{repo} placeholders, so a PR URL
+# from another repo hits that repo's endpoint.
+api_path=$(jq -r '.url | capture("github.com/(?<repo>[^/]+/[^/]+)/pull/(?<n>[0-9]+)") | "repos/\(.repo)/pulls/\(.n)/comments"' <<<"$pr")
+
+review_comments=$(gh api --paginate --slurp "$api_path")
+
+printf '%s\n%s\n' "$pr" "$review_comments" | jq -s '.[0] + {reviewComments: (.[1] | add // [])}'

@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+#
+# Print a pull request's description, conversation, reviews, and inline review
+# threads as Markdown.
+#
+# Inline comments are grouped into threads (replies point at the thread's
+# first comment) under the last lines of the diff they were left on, as on
+# GitHub.
+#
+# Usage:
+#
+#    gh-pr-md [PR]   # number, URL, or branch; omitted, the current branch's PR
+#
+# Example:
+#
+#    gh-pr-md 42 | glow
+#    gh-pr-md 42 | pbcopy
+#
+# Context: github
+#
+
+set -euo pipefail
+
+json=$(gh-pr-json "$@")
+
+jq -r '
+  def who: "@" + (. // "ghost");
+  def day: .[0:10];
+  # Bodies sit under ### headings, so their own headings drop three levels
+  # to stay nested. Fenced code is skipped: `#` there is usually a comment.
+  def text: (. // "") | gsub("\r"; "") | split("\n")
+    | reduce .[] as $l ({out: [], fence: false};
+        if ($l | test("^\\s*(```|~~~)")) then .fence = (.fence | not) | .out += [$l]
+        elif (.fence | not) and ($l | test("^#{1,6} ")) then
+          ($l | capture("^(?<h>#+)") | .h | length) as $n
+          | .out += [("#" * ([$n + 3, 6] | min)) + ($l | ltrimstr("#" * $n))]
+        else .out += [$l] end)
+    | .out | join("\n");
+
+  "# \(.title) (#\(.number))",
+  "",
+  "\(.author.login | who) · \(.url)",
+  (if (.reviewRequests | length) > 0
+    then "", "Review requested: " + ([.reviewRequests[] | (.login // .slug // .name) | who] | join(", "))
+    else empty end),
+  "",
+  "## Description",
+  "",
+  (.body | text | if . == "" then "_No description._" else . end),
+
+  (if (.comments | length) > 0 then
+    "", "## Conversation",
+    (.comments[] | "", "### \(.author.login | who) · \(.createdAt | day)", "", (.body | text))
+  else empty end),
+
+  # A bare COMMENTED review with no body is just the wrapper for inline
+  # comments, which are listed below.
+  ([.reviews[] | select((.body | text) != "" or .state != "COMMENTED")] as $reviews |
+    if ($reviews | length) > 0 then
+      "", "## Reviews",
+      ($reviews[] |
+        "", "### \(.author.login | who) · \(.state | ascii_downcase | gsub("_"; " ")) · \(.submittedAt | day)",
+        (.body | text | if . == "" then empty else "", . end))
+    else empty end),
+
+  ([.reviewComments | group_by(.in_reply_to_id // .id)[] | sort_by(.created_at)]
+    | sort_by(.[0].path, (.[0].line // .[0].original_line // 0)) as $threads |
+    if ($threads | length) > 0 then
+      "", "## Inline review threads",
+      ($threads[] | .[0] as $root |
+        "",
+        "### `\($root.path)`:\($root.line // $root.original_line)\(if $root.line == null then " (outdated)" else "" end)",
+        "",
+        "```diff",
+        ($root.diff_hunk | split("\n") | .[-6:] | join("\n")),
+        "```",
+        (.[] | "", "**\(.user.login | who)** · \(.created_at | day)", "", (.body | text)))
+    else empty end)
+' <<<"$json"
