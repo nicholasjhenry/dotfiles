@@ -1,13 +1,14 @@
 # Cheatsheet
 
-Everything in this repo you can actually type. Shell is zsh in **vi mode**, so
-`ESC` → normal mode, `i` → insert.
+Keys, editor bindings, and conventions from this repo. For aliases, functions,
+scripts, and git aliases, run `cmds` (or `cmds <context>`, e.g. `cmds git`) —
+it reads them straight from the source. Shell is zsh in **vi mode**, so `ESC` →
+normal mode, `i` → insert.
 
 - [Shell](#shell)
-- [Aliases & functions](#aliases--functions)
 - [Key bindings](#key-bindings)
 - [fzf](#fzf)
-- [Scripts (`~/.local/bin`)](#scripts-localbin)
+- [note](#note--task-runner-over-notes)
 - [Git](#git)
 - [tmux](#tmux)
 - [vim](#vim)
@@ -25,81 +26,9 @@ Everything in this repo you can actually type. Shell is zsh in **vi mode**, so
 | `<space>secret-cmd` | Leading space keeps the command out of history |
 | `!!` | Previous command — expands inline when you hit `Space` |
 | `!$` | Last argument of the previous command |
+| `~dl` | Named directory for `~/Downloads` — works anywhere a path does |
 | `doc<Tab>` | Case-insensitive completion → `Documents` |
 | `<Tab><Tab>` | Interactive completion menu — arrow or `Tab` through matches |
-
----
-
-## Aliases & functions
-
-### Listing (eza)
-
-| Type | Get |
-| --- | --- |
-| `ls` | `eza --icons=auto` |
-| `ll` | Long, human sizes, git status |
-| `la` | Long, including dotfiles |
-| `tree` | Recursive tree view |
-
-### Navigation & system
-
-| Type | Get |
-| --- | --- |
-| `-` | `cd -` — back to previous directory |
-| `~dl` | Named directory for `~/Downloads` — works anywhere a path does |
-| `ch <url\|file>` | Open in Google Chrome |
-| `flushcache` | Flush the macOS DNS cache |
-
-```sh
-cd ~dl
-mv ~dl/report.pdf .
-```
-
-### Global aliases (expand anywhere on the line)
-
-| Type | Get | Example |
-| --- | --- | --- |
-| `NE` | `2>/dev/null` | `make NE` |
-| `NO` | `>/dev/null` | `noisy-cmd NO` |
-| `NUL` | `>/dev/null 2>&1` | `cmd NUL` |
-| `C` | `\| pbcopy` | `git log -1 C` |
-
-### Suffix alias
-
-| Type | Get |
-| --- | --- |
-| `notes.md` | Any `.md` file with no command in front pipes through `bat` |
-
-### Git & GitHub
-
-| Type | Get |
-| --- | --- |
-| `ex-changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
-| `gh-pr-json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
-| `gh-ciw` | Watch the current GH Actions run, then macOS-notify on finish |
-
-```sh
-ex-changed-tests | xargs mix test --seed 0 --max-failures 1
-gh-pr-json 42 && jq '.comments' tmp/pr-42.json
-```
-
-### Elixir / BEAM
-
-| Type | Get |
-| --- | --- |
-| `ex-flaker <n> <test-file>` | Run a test file `n` times, stop at first failure |
-| `ex-otp-version` | Print the exact OTP version string |
-
-```sh
-ex-flaker 30 apps/engine/test/engine/listings_test.exs:2165
-```
-
-### Misc
-
-| Type | Get |
-| --- | --- |
-| `git-gpg-test` | Smoke-test GPG signing with a 30s timeout — run it first when a commit fails with an opaque signing error |
-| `claude-models` | List Anthropic model IDs for `$ANTHROPIC_API_KEY` |
 
 ---
 
@@ -136,9 +65,7 @@ ex-flaker 30 apps/engine/test/engine/listings_test.exs:2165
 
 ---
 
-## Scripts (`~/.local/bin`)
-
-### `note` — task runner over `~/.notes`
+## `note` — task runner over `~/.notes`
 
 | Type | Get |
 | --- | --- |
@@ -153,44 +80,9 @@ ex-flaker 30 apps/engine/test/engine/listings_test.exs:2165
 | `note list` | List every note |
 | `note persist` | `git add . && git commit && git push` in the notes repo |
 
-### Everything else
-
-| Type | Get |
-| --- | --- |
-| `cmds [pattern]` | Every alias, function, script, and git alias, grouped by context (`cmds elixir`) |
-| `tip` | One random row from this cheatsheet — also runs on every new shell |
-| `haikunator` | Random `adjective_noun` name (`quiet_waterfall`) for branches and containers |
-| `ex-docker-tag <os> <elixir> <otp>` | Page Docker Hub for a matching `hexpm/elixir` tag |
-
-```sh
-ex-docker-tag debian 1.15.7 26.1.2
-```
-
 ---
 
 ## Git
-
-### Aliases
-
-| Type | Get |
-| --- | --- |
-| `git s` / `git st` | `status` |
-| `git co` | `checkout` |
-| `git ci` | `commit` |
-| `git df` / `git dfc` | `diff` / `diff --cached` |
-| `git l` | One-line graph log with author + relative date |
-| `git unstage` | `reset HEAD` |
-| `git revert-last-commit` | `reset --soft HEAD^` |
-| `git can` | `commit --amend --no-edit` |
-| `git changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
-| `git track` | Set upstream to `origin/<current-branch>` |
-| `git sweep` | Delete merged branches, never `master`/`main`/`develop` |
-| `git force-sweep` | Force-delete every branch but `master` |
-| `git rbm` / `git pom` / `git phm` | `rebase master` / `push origin master` / `push heroku master` |
-| `git sm` / `sp` / `sl` | git-friendly `smart-merge` / `smart-pull` / `smart-log` |
-| `git sba <repo> <prefix>` | `subtree add --squash` |
-| `git sbu <repo> <prefix>` | `subtree pull --squash` |
-| `git ctags` | Regenerate `.git/tags` |
 
 ### In the pager (delta)
 
