@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Print a random tip from CHEATSHEET.md. Runs at the end of every new shell.
+# Print a random tip from CHEATSHEET.md or the `cmds` listing. Runs at the end
+# of every new shell.
 #
 # Usage:
 #
@@ -68,6 +69,15 @@ awk -v seed="${RANDOM}${$}" -v width="$((width - 3))" \
 
   BEGIN { srand(seed); indent = "   " }
 
+  # `cmds` rows on stdin: an unindented context line, then rows of name, kind,
+  # and description separated by runs of two or more spaces.
+  FILENAME == "-" {
+    if (/^[^ ]/) { context = $0; next }
+    if (split(trim($0), col, / {2,}/) < 3) next
+    if (++count * rand() < 1) { k = col[1]; v = col[3]; s = col[2] == context ? context : context " › " col[2]; verb0 = "type" }
+    next
+  }
+
   /^# /   { h2 = ""; h3 = ""; rows = 0; next }
   /^## /  { h2 = heading(substr($0, 4)); h3 = ""; rows = 0; next }
   /^### / { h3 = heading(substr($0, 5)); rows = 0; next }
@@ -98,4 +108,4 @@ awk -v seed="${RANDOM}${$}" -v width="$((width - 3))" \
     where = s ? "  " dim purple "· " s reset : ""
     printf "💡 %s%s%s%s%s\n%s\n\n", label, bold cyan, k, reset, where, markup(wrap(v))
   }
-' "$cheatsheet"
+' "$cheatsheet" - < <(if command -v cmds >/dev/null; then cmds; fi)
