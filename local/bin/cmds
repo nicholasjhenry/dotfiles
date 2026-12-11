@@ -21,7 +21,7 @@ set -euo pipefail
 dotfiles="$HOME/Workspaces/dotfiles"
 
 files=()
-for f in "$dotfiles"/config/zsh/* "$dotfiles"/config/zsh/aliases/* "$dotfiles"/local/bin/*; do
+for f in "$dotfiles"/config/zsh/* "$dotfiles"/config/zsh/commands/* "$dotfiles"/local/bin/*; do
   [[ -f "$f" ]] && files+=("$f")
 done
 files+=("$dotfiles/config/git/config")
@@ -66,7 +66,7 @@ awk -v pattern="${1:-}" -v width="$width" \
     if (length(name) > namew) namew = length(name)
   }
 
-  # zsh modules and their aliases/ category files are named for their context.
+  # zsh modules and their commands/ files are named for their context.
   FNR == 1 {
     doc = ""
     script = FILENAME ~ /\/local\/bin\//

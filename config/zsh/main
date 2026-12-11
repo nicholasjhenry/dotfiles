@@ -15,8 +15,8 @@ source "$ZDOTDIR/plugins"
 source "$ZDOTDIR/completion"
 
 # Feature modules (order-independent)
-# Aliases split by category under aliases/; (N) so an empty dir is not an error.
-for f in "$ZDOTDIR"/aliases/*(N); do source "$f"; done
+# Custom commands split by context under commands/; (N) so an empty dir is not an error.
+for f in "$ZDOTDIR"/commands/*(N); do source "$f"; done
 source "$ZDOTDIR/bindkey"
 source "$ZDOTDIR/bookmarks"
 source "$ZDOTDIR/editor"

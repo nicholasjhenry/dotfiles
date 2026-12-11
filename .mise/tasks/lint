@@ -4,10 +4,10 @@ set -euo pipefail
 
 bash_files=(hooks/* local/bin/* .mise/tasks/*)
 
-# aliases/ is a directory of category modules; collect files only so the
+# commands/ is a directory of context modules; collect files only so the
 # linters below are never handed a directory.
 zsh_files=()
-for f in config/zsh/* config/zsh/aliases/*; do
+for f in config/zsh/* config/zsh/commands/*; do
   [[ -f "$f" ]] && zsh_files+=("$f")
 done
 
