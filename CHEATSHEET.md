@@ -159,7 +159,7 @@ flaker 30 apps/engine/test/engine/listings_test.exs:2165
 
 | Type | Get |
 | --- | --- |
-| `cmds [pattern]` | List every alias, function, script, and git alias with its doc summary |
+| `cmds [pattern]` | Every alias, function, script, and git alias, grouped by context (`cmds elixir`) |
 | `tip` | One random row from this cheatsheet — also runs on every new shell |
 | `haikunator` | Random `adjective_noun` name (`quiet_waterfall`) for branches and containers |
 | `docker-tag <os> <elixir> <otp>` | Page Docker Hub for a matching `hexpm/elixir` tag |
