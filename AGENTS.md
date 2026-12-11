@@ -38,6 +38,7 @@ vim/, vimrc, vimrc.bundles
 
 ## Conventions
 
+- **"Custom command"** means anything defined here that you type: a zsh alias or function (`config/zsh/`), a script (`local/bin/`), or a git alias (`config/git/config`). `cmds` lists them all; "command" alone also covers builtins and third-party binaries.
 - **Comments: WHY only.** Never describe what the code does. Every existing comment in this repo explains a non-obvious reason (a bug worked around, an ordering constraint, a shell quirk). If the WHY is obvious, omit the comment.
 - **`set -euo pipefail`** at the top of every bash script in `local/bin/` and `hooks/`.
 - **Quote paths.** Recent history is mostly hardening quotes — don't regress.
