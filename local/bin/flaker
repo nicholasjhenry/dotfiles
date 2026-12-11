@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#
+# Run a mix test file (or file:line) up to N times, stopping at the first
+# failure. For reproducing flaky tests.
+#
+# Usage:
+#
+#    flaker RUNS TEST_PATH
+#
+# Example:
+#
+#    flaker 30 apps/engine/test/engine/listings_test.exs:2165
+#
+
+set -euo pipefail
+
+if [[ $# -ne 2 || ! $1 =~ ^[0-9]+$ ]]; then
+  printf 'Usage: flaker RUNS TEST_PATH\n' >&2
+  printf 'Example: flaker 10 test/engine/dealers/dealer_test.exs\n' >&2
+  exit 64
+fi
+
+runs=$1
+test_path=$2
+
+for ((i = 1; i <= runs; i++)); do
+  printf '\033[34;42mtest run %d of %d\033[0m\n' "$i" "$runs"
+  mix test "$test_path"
+done
