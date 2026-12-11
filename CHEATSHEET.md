@@ -91,7 +91,6 @@ pr_json 42 && jq '.comments' tmp/pr-42.json
 | --- | --- |
 | `flaker <n> <test-file>` | Run a test file `n` times, stop at first failure |
 | `erl-version` | Print the exact OTP version string |
-| `mise-install` | `mise install` with the Erlang build flags (wxWidgets, OpenSSL, docs) |
 
 ```sh
 flaker 30 apps/engine/test/engine/listings_test.exs:2165
