@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+#
+# List the aliases, functions, scripts, and git aliases defined in these
+# dotfiles, each with the first sentence of its doc comment.
+#
+# Usage:
+#
+#    cmds [PATTERN]   # only rows whose name or description match PATTERN
+#
+# Example:
+#
+#    cmds git
+#
+
+set -euo pipefail
+
+# Parses the repo rather than asking the shell: a script runs in a child
+# process, which never sees the parent shell's aliases or functions.
+dotfiles="$HOME/Workspaces/dotfiles"
+
+files=()
+for f in "$dotfiles"/config/zsh/* "$dotfiles"/config/zsh/aliases/* "$dotfiles"/local/bin/*; do
+  [[ -f "$f" ]] && files+=("$f")
+done
+files+=("$dotfiles/config/git/config")
+
+width=0
+if [[ -t 1 ]]; then
+  bold=$'\033[1m' dim=$'\033[2m' cyan=$'\033[36m' reset=$'\033[0m'
+  width=$(tput cols 2>/dev/null || printf 80)
+else
+  bold='' dim='' cyan='' reset=''
+fi
+
+awk -v pattern="${1:-}" -v width="$width" \
+  -v bold="$bold" -v dim="$dim" -v cyan="$cyan" -v reset="$reset" '
+  function trim(s) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", s); return s }
+
+  # Doc comments open with a summary sentence, then explain; only the summary
+  # fits on one row.
+  function sentence(s) {
+    s = trim(s)
+    if (match(s, /[.!?]( |$)/)) s = substr(s, 1, RSTART)
+    return s
+  }
+
+  # The shell spells a literal quote inside single quotes as close-escape-reopen.
+  function unquote(s) {
+    if (s ~ /^".*"$/) return substr(s, 2, length(s) - 2)
+    if (s ~ /^\047.*\047$/) {
+      s = substr(s, 2, length(s) - 2)
+      gsub(/\047\\\047\047/, "\047", s)
+    }
+    return s
+  }
+
+  function add(section, name, desc) {
+    if (pattern != "" && index(tolower(name " " desc), tolower(pattern)) == 0) return
+    n[section]++
+    names[section, n[section]] = name
+    descs[section, n[section]] = desc
+    if (length(name) > namew) namew = length(name)
+  }
+
+  FNR == 1 {
+    doc = ""
+    script = FILENAME ~ /\/local\/bin\//
+    gitconfig = FILENAME ~ /\/config\/git\/config$/
+    split(FILENAME, parts, "/")
+    base = parts[length(parts)]
+  }
+
+  # A script documents itself in a comment block straight after the shebang.
+  script {
+    if (FNR == 1) { header = 1; next }
+    if (header && /^#/) { line = $0; sub(/^# ?/, "", line); doc = doc " " line; next }
+    if (header) { add("Scripts", base, sentence(doc)); header = 0 }
+    nextfile
+  }
+
+  gitconfig {
+    if (/^[[:space:]]*\[/) { inalias = $0 ~ /^\[alias\]/; next }
+    if (inalias && /=/ && !/^[[:space:]]*#/) {
+      eq = index($0, "=")
+      add("Git aliases", "git " trim(substr($0, 1, eq - 1)), unquote(trim(substr($0, eq + 1))))
+    }
+    next
+  }
+
+  /^[[:space:]]*#/ { line = $0; sub(/^[[:space:]]*# ?/, "", line); doc = doc " " line; next }
+
+  /^alias[[:space:]]/ {
+    def = $0
+    sub(/^alias[[:space:]]+/, "", def)
+    tag = ""
+    if (def ~ /^-g[[:space:]]/) tag = " (global)"
+    if (def ~ /^-s[[:space:]]/) tag = " (suffix ." substr(def, 4, index(def, "=") - 4) ")"
+    sub(/^(-[gs]|--)[[:space:]]+/, "", def)
+    eq = index(def, "=")
+    name = substr(def, 1, eq - 1)
+    desc = sentence(doc)
+    if (desc == "") desc = unquote(substr(def, eq + 1))
+    add("Aliases", name tag, desc)
+  }
+
+  /^function[[:space:]]+[A-Za-z0-9_-]+/ || /^[A-Za-z0-9_-]+[[:space:]]*\(\)/ {
+    name = $0
+    sub(/^function[[:space:]]+/, "", name)
+    sub(/[[:space:]]*\(.*$/, "", name)
+    add("Functions", name, sentence(doc))
+  }
+
+  { doc = "" }
+
+  END {
+    order[1] = "Aliases"; order[2] = "Functions"; order[3] = "Scripts"; order[4] = "Git aliases"
+    room = width - namew - 4
+    for (s = 1; s <= 4; s++) {
+      section = order[s]
+      if (!n[section]) continue
+      if (printed++) printf "\n"
+      printf "%s%s%s\n", bold, section, reset
+      for (i = 1; i <= n[section]; i++) {
+        desc = descs[section, i]
+        if (width && length(desc) > room) desc = substr(desc, 1, room - 1) "…"
+        printf "  %s%-" namew "s%s  %s%s%s\n", cyan, names[section, i], reset, dim, desc, reset
+      }
+    }
+  }
+' "${files[@]}"

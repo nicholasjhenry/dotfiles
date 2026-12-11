@@ -1,4 +1,11 @@
 #!/bin/bash
+#
+# Print a random adjective_noun name, like misty_river.
+#
+# Usage:
+#
+#    haikunator
+#
 
 set -euo pipefail
 

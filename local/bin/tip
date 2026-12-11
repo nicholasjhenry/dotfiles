@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#
+# Print a random tip from CHEATSHEET.md. Runs at the end of every new shell.
+#
+# Usage:
+#
+#    tip
+#
 
 set -euo pipefail
 

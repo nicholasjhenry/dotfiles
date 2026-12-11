@@ -1,4 +1,12 @@
 #!/bin/bash
+#
+# Find, view, edit, and search notes under ~/.notes.
+#
+# Usage:
+#
+#    note <copy|find|list|edit|search <pattern>|new <path>|log <name>|persist>
+#    note <path>
+#
 
 set -euo pipefail
 
