@@ -76,7 +76,7 @@ mv ~dl/report.pdf .
 | --- | --- |
 | `gcan` | `git commit --amend --no-edit` |
 | `changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
-| `changed-tests` | `*_test.exs` files changed vs `origin/main`, relative to cwd |
+| `changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
 | `pr_json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
 | `ghciw` | Watch the current GH Actions run, then macOS-notify on finish |
 

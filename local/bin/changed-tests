@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#
+# Print the *_test.exs files changed on the current branch relative to a base
+# ref, scoped to and relative to the current directory. Prints nothing (exit 0)
+# when no files match, so it is safe to pipe unconditionally.
+#
+# Usage:
+#
+#    changed-tests [BASE]   # BASE defaults to origin/main
+#
+# Example:
+#
+#    changed-tests | xargs mix test --seed 0 --max-failures 1
+#
+
+set -euo pipefail
+
+base=${1:-origin/main}
+
+# --relative scopes the diff to the cwd and strips its prefix, which is what
+# an umbrella app's `mix test` expects.
+git diff --name-only --relative "$base"...HEAD -- '*_test.exs'
