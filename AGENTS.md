@@ -51,7 +51,11 @@ vim/, vimrc, vimrc.bundles
 - **Guard optional tools:** `command -v bat >/dev/null && export MANPAGER=...`. Never assume Homebrew tools are present.
 - **Cache expensive shell-outs once:** see `BREW_PREFIX` in `config/zsh/env`, reused by `plugins`, `completion`, `homebrew`.
 - **XDG everywhere:** `HISTFILE="$XDG_STATE_HOME/zsh/history"`, `PSQLRC="$XDG_CONFIG_HOME/psql/psqlrc"`, etc. New tool configs go under `$XDG_CONFIG_HOME/<tool>/`.
-- **Functions for runtime values, aliases for static strings.** `gh-pr-json()` in `config/zsh/commands/github` looks up the repo at call time; static strings stay as `alias`.
+- **Pick the simplest kind of custom command that works,** in this order:
+  1. **git alias** (`config/git/config`) — a pure git operation: `git can`.
+  2. **zsh alias** — static text, arguments only at the end: `ll`, `gh-ciw`. Global and suffix aliases can only be aliases.
+  3. **zsh function** — only when it must run in the current shell: changes shell state (`cd`, `export`, `setopt`), is a zle widget, or reads shell variables/aliases/history.
+  4. **script** (`local/bin/`) — everything else with logic. Scripts are callable from `xargs`, git, mise, and other programs (functions aren't), run under `set -euo pipefail`, lint as real bash, and cost nothing at shell startup. When in doubt, script.
 - **Don't shadow builtins.** See `find_note` (not `find`) in `local/bin/note`.
 - **No extensions on `config/zsh/` modules.** They're sourced by `main`, not executed — name by role (`env`, `fzf`, `history`), not language. Adding `.zsh` would churn every `source` line for editor syntax detection that belongs in editor config instead.
 
