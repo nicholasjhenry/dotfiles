@@ -7,6 +7,8 @@
 #    note <copy|find|list|edit|search <pattern>|new <path>|log <name>|persist>
 #    note <path>
 #
+# Context: misc
+#
 
 set -euo pipefail
 

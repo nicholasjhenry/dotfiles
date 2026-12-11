@@ -11,6 +11,8 @@
 #
 #    cmds git
 #
+# Context: misc
+#
 
 set -euo pipefail
 

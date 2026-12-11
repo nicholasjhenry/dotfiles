@@ -6,6 +6,8 @@
 #
 #    haikunator
 #
+# Context: misc
+#
 
 set -euo pipefail
 

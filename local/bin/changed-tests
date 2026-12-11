@@ -12,6 +12,8 @@
 #
 #    changed-tests | xargs mix test --seed 0 --max-failures 1
 #
+# Context: elixir
+#
 
 set -euo pipefail
 
