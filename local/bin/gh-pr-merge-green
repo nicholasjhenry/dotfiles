@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+#
+# Watch a pull request's CI checks and merge it once they all pass.
+#
+# Usage:
+#
+#    gh-pr-merge-green [PR] [MERGE_FLAGS...]
+#
+# PR is a number, URL, or branch; omitted, it is the current branch's PR.
+# MERGE_FLAGS go to `gh pr merge` and default to `--squash --delete-branch`.
+#
+# Example:
+#
+#    gh-pr-merge-green
+#    gh-pr-merge-green 42 --rebase
+#
+# Context: github
+#
+
+set -euo pipefail
+
+pr=()
+if [[ $# -gt 0 && $1 != -* ]]; then
+  pr=("$1")
+  shift
+fi
+
+merge_flags=("$@")
+if [[ ${#merge_flags[@]} -eq 0 ]]; then
+  merge_flags=(--squash --delete-branch)
+fi
+
+notify() {
+  if command -v terminal-notifier >/dev/null; then
+    terminal-notifier -title "gh-pr-merge-green" -message "$1"
+  fi
+}
+
+# ${pr[@]+...} because bash 3.2 treats an empty array as unbound under `set -u`.
+read -r number state draft sha < <(
+  gh pr view ${pr[@]+"${pr[@]}"} --json number,state,isDraft,headRefOid \
+    --jq '"\(.number) \(.state) \(.isDraft) \(.headRefOid)"'
+)
+
+if [[ $state != OPEN ]]; then
+  printf 'PR #%s is %s, not open.\n' "$number" "$state" >&2
+  exit 1
+fi
+if [[ $draft == true ]]; then
+  printf 'PR #%s is a draft; mark it ready first.\n' "$number" >&2
+  exit 1
+fi
+
+# Right after a push, CI may not have registered any checks yet, and
+# `gh pr checks` fails outright on a PR with none.
+for ((i = 0; i < 12; i++)); do
+  count=$(gh pr view "$number" --json statusCheckRollup --jq '.statusCheckRollup | length')
+  ((count > 0)) && break
+  printf 'Waiting for checks on PR #%s to register...\n' "$number"
+  sleep 10
+done
+if ((count == 0)); then
+  printf 'No checks reported on PR #%s after 2 minutes; not merging.\n' "$number" >&2
+  exit 1
+fi
+
+if ! gh pr checks "$number" --watch --fail-fast; then
+  notify "PR #$number: CI failed, not merged"
+  exit 1
+fi
+
+# --match-head-commit refuses the merge if commits landed after the checks
+# above started, since those commits are not the ones that passed.
+if gh pr merge "$number" --match-head-commit "$sha" "${merge_flags[@]}"; then
+  notify "PR #$number merged"
+else
+  notify "PR #$number: CI passed but merge failed"
+  exit 1
+fi
