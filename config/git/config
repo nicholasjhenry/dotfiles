@@ -8,7 +8,10 @@
 	dfc = diff --cached
 	unstage = reset HEAD
 	revert-last-commit = reset --soft HEAD^
+	can = commit --amend --no-edit
 	l = log --graph --pretty=format':%C(yellow)%h%Cblue%d%Creset %s %C(white) %an, %ar%Creset'
+	# `!` so the tag lookup runs in a shell at call time, in the current repo.
+	changelog = "!git log --pretty=format:'- %ad %B' --grep='^Bump' --invert-grep --date=short \"$(git describe --tags --abbrev=0)..HEAD\""
 	# Set the current branch's upstream to its origin counterpart
 	track = "!git branch --set-upstream-to=origin/`git symbolic-ref --short HEAD`"
 	# Delete local branches already merged; never the long-lived ones

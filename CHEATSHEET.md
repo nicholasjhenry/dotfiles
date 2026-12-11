@@ -74,8 +74,6 @@ mv ~dl/report.pdf .
 
 | Type | Get |
 | --- | --- |
-| `gcan` | `git commit --amend --no-edit` |
-| `changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
 | `ex-changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
 | `gh-pr-json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
 | `gh-ciw` | Watch the current GH Actions run, then macOS-notify on finish |
@@ -100,7 +98,7 @@ ex-flaker 30 apps/engine/test/engine/listings_test.exs:2165
 
 | Type | Get |
 | --- | --- |
-| `gpg-test` | Smoke-test GPG signing with a 30s timeout — run it first when a commit fails with an opaque signing error |
+| `git-gpg-test` | Smoke-test GPG signing with a 30s timeout — run it first when a commit fails with an opaque signing error |
 | `claude-models` | List Anthropic model IDs for `$ANTHROPIC_API_KEY` |
 
 ---
@@ -183,6 +181,8 @@ ex-docker-tag debian 1.15.7 26.1.2
 | `git l` | One-line graph log with author + relative date |
 | `git unstage` | `reset HEAD` |
 | `git revert-last-commit` | `reset --soft HEAD^` |
+| `git can` | `commit --amend --no-edit` |
+| `git changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
 | `git track` | Set upstream to `origin/<current-branch>` |
 | `git sweep` | Delete merged branches, never `master`/`main`/`develop` |
 | `git force-sweep` | Force-delete every branch but `master` |
