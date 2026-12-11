@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#
+# List the Anthropic model IDs available to the current API key.
+#
+# This is the exact list Zed resolves `commit_message_model` / `default_model`
+# against — it matches by exact ID from this same /v1/models endpoint, so an ID
+# absent here will silently fail to bind in settings.json.
+#
+# Usage:
+#
+#    claude-models   # needs $ANTHROPIC_API_KEY (set in ~/.config/secrets/shrc)
+#
+# Context: anthropic
+#
+
+set -euo pipefail
+
+if [[ -z ${ANTHROPIC_API_KEY:-} ]]; then
+  printf 'claude-models: ANTHROPIC_API_KEY is not set\n' >&2
+  exit 1
+fi
+
+curl -fsS "https://api.anthropic.com/v1/models?limit=1000" \
+  -H "x-api-key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2023-06-01" | jq -r '.data[].id'
