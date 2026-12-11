@@ -76,12 +76,12 @@ mv ~dl/report.pdf .
 | --- | --- |
 | `gcan` | `git commit --amend --no-edit` |
 | `changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
-| `changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
+| `ex-changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
 | `pr-json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
 | `ghciw` | Watch the current GH Actions run, then macOS-notify on finish |
 
 ```sh
-changed-tests | xargs mix test --seed 0 --max-failures 1
+ex-changed-tests | xargs mix test --seed 0 --max-failures 1
 pr-json 42 && jq '.comments' tmp/pr-42.json
 ```
 
@@ -89,11 +89,11 @@ pr-json 42 && jq '.comments' tmp/pr-42.json
 
 | Type | Get |
 | --- | --- |
-| `flaker <n> <test-file>` | Run a test file `n` times, stop at first failure |
-| `erl-version` | Print the exact OTP version string |
+| `ex-flaker <n> <test-file>` | Run a test file `n` times, stop at first failure |
+| `ex-otp-version` | Print the exact OTP version string |
 
 ```sh
-flaker 30 apps/engine/test/engine/listings_test.exs:2165
+ex-flaker 30 apps/engine/test/engine/listings_test.exs:2165
 ```
 
 ### Misc
@@ -162,10 +162,10 @@ flaker 30 apps/engine/test/engine/listings_test.exs:2165
 | `cmds [pattern]` | Every alias, function, script, and git alias, grouped by context (`cmds elixir`) |
 | `tip` | One random row from this cheatsheet — also runs on every new shell |
 | `haikunator` | Random `adjective_noun` name (`quiet_waterfall`) for branches and containers |
-| `docker-tag <os> <elixir> <otp>` | Page Docker Hub for a matching `hexpm/elixir` tag |
+| `ex-docker-tag <os> <elixir> <otp>` | Page Docker Hub for a matching `hexpm/elixir` tag |
 
 ```sh
-docker-tag debian 1.15.7 26.1.2
+ex-docker-tag debian 1.15.7 26.1.2
 ```
 
 ---

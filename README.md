@@ -57,7 +57,7 @@ Run `rcup` again after pulling new changes to symlink any new files.
 | `config/tmux/tmux.conf` | tmux |
 | `config/ghostty/config.ghostty` | Ghostty: Solarized theme that follows macOS appearance, FiraCode Nerd Font, tmux bindings behind a `ctrl+x` leader |
 | `config/{ctags,irb,pry,psql}/` | Per-tool config |
-| `local/bin/` → `~/.local/bin/` | Small scripts (`note`, `haikunator`, `docker-tag`) |
+| `local/bin/` → `~/.local/bin/` | Small scripts (`note`, `haikunator`, `ex-docker-tag`) |
 | `vim/`, `vimrc`, `vimrc.bundles` | vim — the `EDITOR` fallback (Zed is primary); plugins via vim-plug |
 | `iterm2/` | iTerm2 color schemes |
 | `hooks/post-up` | rcm post-install hook |

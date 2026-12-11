@@ -6,11 +6,11 @@
 #
 # Usage:
 #
-#    changed-tests [BASE]   # BASE defaults to origin/main
+#    ex-changed-tests [BASE]   # BASE defaults to origin/main
 #
 # Example:
 #
-#    changed-tests | xargs mix test --seed 0 --max-failures 1
+#    ex-changed-tests | xargs mix test --seed 0 --max-failures 1
 #
 # Context: elixir
 #

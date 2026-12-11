@@ -5,11 +5,11 @@
 #
 # Usage:
 #
-#    flaker RUNS TEST_PATH
+#    ex-flaker RUNS TEST_PATH
 #
 # Example:
 #
-#    flaker 30 apps/engine/test/engine/listings_test.exs:2165
+#    ex-flaker 30 apps/engine/test/engine/listings_test.exs:2165
 #
 # Context: elixir
 #
@@ -17,8 +17,8 @@
 set -euo pipefail
 
 if [[ $# -ne 2 || ! $1 =~ ^[0-9]+$ ]]; then
-  printf 'Usage: flaker RUNS TEST_PATH\n' >&2
-  printf 'Example: flaker 10 test/engine/dealers/dealer_test.exs\n' >&2
+  printf 'Usage: ex-flaker RUNS TEST_PATH\n' >&2
+  printf 'Example: ex-flaker 10 test/engine/dealers/dealer_test.exs\n' >&2
   exit 64
 fi
 

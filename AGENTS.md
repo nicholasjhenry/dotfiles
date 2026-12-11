@@ -30,7 +30,7 @@ rcrc                rcm config (which dirs to symlink)
 config/zsh/         shell modules, sourced by main
 config/git/         git config + delta + commit template
 config/{tmux,starship,bundle,irb,pry,psql,ctags}/
-local/bin/          standalone scripts (note, haikunator, docker-tag, flaker, changed-tests)
+local/bin/          standalone scripts (note, haikunator, ex-docker-tag, ex-flaker, ex-changed-tests)
 hooks/post-up       rcm post-install hook
 .mise/tasks/        repo dev tasks (`mise run lint`); hidden so rcm skips it
 vim/, vimrc, vimrc.bundles
