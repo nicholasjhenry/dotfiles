@@ -1,11 +1,13 @@
-# Redirect stderr to /dev/null
+# Global aliases expand anywhere on the line, not just in command position.
+
+# Redirect stderr to /dev/null, as in `make NE`.
 alias -g NE='2>/dev/null'
 
-# Redirect stdout to /dev/null
+# Redirect stdout to /dev/null, as in `noisy-cmd NO`.
 alias -g NO='>/dev/null'
 
-# Redirect both stdout and stderr to /dev/null
+# Redirect both stdout and stderr to /dev/null, as in `cmd NUL`.
 alias -g NUL='>/dev/null 2>&1'
 
-# Copy output to clipboard (macOS)
+# Copy output to the macOS clipboard, as in `git log -1 C`.
 alias -g C='| pbcopy'

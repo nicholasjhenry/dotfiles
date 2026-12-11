@@ -31,4 +31,6 @@ function gh-pr-json() {
   gh api "repos/$repo/pulls/$pr_number/comments" >>"$target_path"
 }
 
+# Watch the current GitHub Actions run, then send a macOS notification when it
+# finishes.
 alias gh-ciw='gh run watch; terminal-notifier -message "CI finished" -title "GitHub Actions"'

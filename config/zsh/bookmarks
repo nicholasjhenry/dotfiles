@@ -1,1 +1,2 @@
+# Named directories: `~dl` works anywhere a path does, as in `mv ~dl/report.pdf .`.
 hash -d dl=~/Downloads
