@@ -29,7 +29,7 @@ Personal macOS dotfiles. Single-user, managed with [rcm](https://github.com/thou
 zshenv              XDG + ZDOTDIR
 rcrc                rcm config (which dirs to symlink)
 config/zsh/         shell modules, sourced by main
-config/zsh/commands/ zsh custom commands, one file per context (git, github, elixir, …)
+config/zsh/commands/ zsh custom commands, one file per context (github, elixir, system, …)
 config/git/         git config (incl. git aliases) + delta + commit template
 config/{tmux,ghostty,mise,sheldon,zed,irb,pry,psql,ctags}/, config/starship.toml
 local/bin/          scripts (custom commands; `cmds` lists them all)
@@ -42,7 +42,7 @@ vim/, vimrc, vimrc.bundles
 ## Conventions
 
 - **"Custom command"** means anything defined here that you type: a zsh alias or function (`config/zsh/`), a script (`local/bin/`), or a git alias (`config/git/config`). `cmds` lists them all; "command" alone also covers builtins and third-party binaries.
-- **Name custom commands by context, with hyphens.** Prefix with the context so `<prefix><Tab>` lists the group: `ex-` (elixir), `gh-` (github), `claude-` (anthropic). Git helpers become git aliases (`git can`), or a `git-` zsh function when they don't fit in one line. zsh custom commands go in `config/zsh/commands/<context>`; scripts carry a `# Context: <context>` line in their header, since `cmds` groups by it (missing → `misc`).
+- **Name custom commands by context, with hyphens.** Prefix with the context so `<prefix><Tab>` lists the group: `ex-` (elixir), `gh-` (github), `claude-` (anthropic). Git helpers become git aliases (`git can`), or a `git-<name>` script, which git also runs as `git <name>`. zsh custom commands go in `config/zsh/commands/<context>`; scripts carry a `# Context: <context>` line in their header, since `cmds` groups by it (missing → `misc`).
 - **Comments: WHY only.** Never describe what the code does. Every existing comment in this repo explains a non-obvious reason (a bug worked around, an ordering constraint, a shell quirk). If the WHY is obvious, omit the comment.
 - **Exception: custom command doc headers.** Every custom command gets a header comment whose first sentence summarises it — `cmds` and `tip` display that sentence — followed by usage/examples for anything non-trivial.
 - **`set -euo pipefail`** at the top of every bash script in `local/bin/` and `hooks/`.
