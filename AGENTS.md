@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Personal macOS dotfiles. Single-user, managed with [rcm](https://github.com/thoughtbot/rcm). XDG-compliant zsh setup; bash scripts in `local/bin/`. No build system, no tests — edit, reload shell, observe.
 
@@ -8,7 +8,7 @@ Personal macOS dotfiles. Single-user, managed with [rcm](https://github.com/thou
 - `$ZDOTDIR/.zshrc` (written by `hooks/post-up`) sources `$ZDOTDIR/main`, which is the orchestrator.
 - `config/zsh/main` has a **critical ordering contract**:
   1. `env` → `plugins` → `completion` (ordered prelude — fpath populated before `compinit`)
-  2. feature modules (`aliases`, `bindkey`, `fzf`, `git`, etc. — order-independent)
+  2. feature modules (`aliases/*`, `bindkey`, `bookmarks`, `fzf`, `mise`, etc. — order-independent)
   3. `prompt` (last, installs precmd hooks)
   4. `~/.config/secrets/shrc` (last of all — overrides everything)
 - `hooks/post-up` runs after `rcup`: creates XDG dirs, bootstraps vim-plug + TPM, appends the `source $ZDOTDIR/main` line, provisions `~/.config/secrets/gitconfig` from 1Password.
@@ -17,7 +17,8 @@ Personal macOS dotfiles. Single-user, managed with [rcm](https://github.com/thou
 ## Tech stack
 
 - macOS, zsh, bash 3.2+ (system bash) for `local/bin/` scripts
-- Homebrew-installed: starship, mise, sheldon, eza, fd, fzf, bat, ripgrep, delta, gh, jq, glow
+- Homebrew-installed: starship, mise (runtimes + repo tasks), sheldon, eza, fd, fzf, bat, ripgrep, delta, gh, jq, glow, terminal-notifier, coreutils (`timeout`)
+- Lint: shfmt, shellcheck (via `mise run lint`)
 - 1Password CLI (`op`) for secret provisioning
 - vim 9 (EDITOR fallback; Zed is primary editor)
 - Format shell files with `shfmt -i 2` (2-space indent, Google style)
@@ -28,11 +29,13 @@ Personal macOS dotfiles. Single-user, managed with [rcm](https://github.com/thou
 zshenv              XDG + ZDOTDIR
 rcrc                rcm config (which dirs to symlink)
 config/zsh/         shell modules, sourced by main
-config/git/         git config + delta + commit template
-config/{tmux,starship,bundle,irb,pry,psql,ctags}/
-local/bin/          standalone scripts (note, haikunator, ex-docker-tag, ex-flaker, ex-changed-tests)
+config/zsh/aliases/ zsh custom commands, one file per context (git, github, elixir, …)
+config/git/         git config (incl. git aliases) + delta + commit template
+config/{tmux,ghostty,mise,sheldon,zed,irb,pry,psql,ctags}/, config/starship.toml
+local/bin/          scripts (custom commands; `cmds` lists them all)
 hooks/post-up       rcm post-install hook
 .mise/tasks/        repo dev tasks (`mise run lint`); hidden so rcm skips it
+CHEATSHEET.md       keys, bindings, conventions — what `cmds` can't list; `tip` samples it
 vim/, vimrc, vimrc.bundles
 ```
 
@@ -41,6 +44,7 @@ vim/, vimrc, vimrc.bundles
 - **"Custom command"** means anything defined here that you type: a zsh alias or function (`config/zsh/`), a script (`local/bin/`), or a git alias (`config/git/config`). `cmds` lists them all; "command" alone also covers builtins and third-party binaries.
 - **Name custom commands by context, with hyphens.** Prefix with the context so `<prefix><Tab>` lists the group: `ex-` (elixir), `gh-` (github), `claude-` (anthropic). Git helpers become git aliases (`git can`), or a `git-` zsh function when they don't fit in one line. zsh custom commands go in `config/zsh/aliases/<context>`; scripts carry a `# Context: <context>` line in their header, since `cmds` groups by it (missing → `misc`).
 - **Comments: WHY only.** Never describe what the code does. Every existing comment in this repo explains a non-obvious reason (a bug worked around, an ordering constraint, a shell quirk). If the WHY is obvious, omit the comment.
+- **Exception: custom command doc headers.** Every custom command gets a header comment whose first sentence summarises it — `cmds` and `tip` display that sentence — followed by usage/examples for anything non-trivial.
 - **`set -euo pipefail`** at the top of every bash script in `local/bin/` and `hooks/`.
 - **Quote paths.** Recent history is mostly hardening quotes — don't regress.
 - **Run `mise run lint`** after editing anything under `hooks/`, `local/bin/`, `.mise/tasks/`, or `config/zsh/` — it runs `shfmt -i 2 -d` and `shellcheck` over those trees, and a change isn't done until it's clean.
@@ -49,7 +53,7 @@ vim/, vimrc, vimrc.bundles
 - **XDG everywhere:** `HISTFILE="$XDG_STATE_HOME/zsh/history"`, `PSQLRC="$XDG_CONFIG_HOME/psql/psqlrc"`, etc. New tool configs go under `$XDG_CONFIG_HOME/<tool>/`.
 - **Functions for runtime values, aliases for static strings.** `gh-pr-json()` in `config/zsh/aliases/github` looks up the repo at call time; static strings stay as `alias`.
 - **Don't shadow builtins.** See `find_note` (not `find`) in `local/bin/note`.
-- **No extensions on `config/zsh/` modules.** They're sourced by `main`, not executed — name by role (`env`, `aliases`, `git`), not language. Adding `.zsh` would churn every `source` line for editor syntax detection that belongs in editor config instead.
+- **No extensions on `config/zsh/` modules.** They're sourced by `main`, not executed — name by role (`env`, `fzf`, `history`), not language. Adding `.zsh` would churn every `source` line for editor syntax detection that belongs in editor config instead.
 
 ## Real examples
 
@@ -67,7 +71,7 @@ if ! grep -Fqs "$text" "$zshrc"; then
 fi
 ~~~
 
-Function with usage block (`config/zsh/aliases` — pattern to follow for non-trivial helpers):
+Function with usage block (`config/zsh/aliases/github` — pattern to follow for non-trivial custom commands):
 
 ~~~sh
 # Fetch all comments... for a pull request and write them to ./tmp/pr-<number>.json.
