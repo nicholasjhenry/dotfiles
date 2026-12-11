@@ -39,6 +39,7 @@ vim/, vimrc, vimrc.bundles
 ## Conventions
 
 - **"Custom command"** means anything defined here that you type: a zsh alias or function (`config/zsh/`), a script (`local/bin/`), or a git alias (`config/git/config`). `cmds` lists them all; "command" alone also covers builtins and third-party binaries.
+- **Name custom commands by context, with hyphens.** Prefix with the context so `<prefix><Tab>` lists the group: `ex-` (elixir), `gh-` (github), `claude-` (anthropic). Git helpers become git aliases (`git can`), or a `git-` zsh function when they don't fit in one line. zsh custom commands go in `config/zsh/aliases/<context>`; scripts carry a `# Context: <context>` line in their header, since `cmds` groups by it (missing → `misc`).
 - **Comments: WHY only.** Never describe what the code does. Every existing comment in this repo explains a non-obvious reason (a bug worked around, an ordering constraint, a shell quirk). If the WHY is obvious, omit the comment.
 - **`set -euo pipefail`** at the top of every bash script in `local/bin/` and `hooks/`.
 - **Quote paths.** Recent history is mostly hardening quotes — don't regress.
