@@ -77,12 +77,12 @@ mv ~dl/report.pdf .
 | `gcan` | `git commit --amend --no-edit` |
 | `changelog` | Commits since the last tag as `- <date> <body>`, minus `Bump` commits |
 | `ex-changed-tests [base]` | `*_test.exs` files changed vs `base` (default `origin/main`), relative to cwd |
-| `pr-json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
-| `ghciw` | Watch the current GH Actions run, then macOS-notify on finish |
+| `gh-pr-json <n>` | PR body + comments + reviews → `./tmp/pr-<n>.json` (needs `gh`) |
+| `gh-ciw` | Watch the current GH Actions run, then macOS-notify on finish |
 
 ```sh
 ex-changed-tests | xargs mix test --seed 0 --max-failures 1
-pr-json 42 && jq '.comments' tmp/pr-42.json
+gh-pr-json 42 && jq '.comments' tmp/pr-42.json
 ```
 
 ### Elixir / BEAM
