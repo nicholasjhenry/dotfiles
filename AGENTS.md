@@ -32,6 +32,7 @@ config/git/         git config + delta + commit template
 config/{tmux,starship,bundle,irb,pry,psql,ctags}/
 local/bin/          standalone scripts (note, haikunator, docker-tag)
 hooks/post-up       rcm post-install hook
+.mise/tasks/        repo dev tasks (`mise run lint`); hidden so rcm skips it
 vim/, vimrc, vimrc.bundles
 ```
 
@@ -40,7 +41,7 @@ vim/, vimrc, vimrc.bundles
 - **Comments: WHY only.** Never describe what the code does. Every existing comment in this repo explains a non-obvious reason (a bug worked around, an ordering constraint, a shell quirk). If the WHY is obvious, omit the comment.
 - **`set -euo pipefail`** at the top of every bash script in `local/bin/` and `hooks/`.
 - **Quote paths.** Recent history is mostly hardening quotes — don't regress.
-- **Run `scripts/precommit`** after editing anything under `hooks/`, `local/bin/`, `scripts/`, or `config/zsh/` — it runs `shfmt -i 2 -d` and `shellcheck` over those trees, and a change isn't done until it's clean.
+- **Run `mise run lint`** after editing anything under `hooks/`, `local/bin/`, `.mise/tasks/`, or `config/zsh/` — it runs `shfmt -i 2 -d` and `shellcheck` over those trees, and a change isn't done until it's clean.
 - **Guard optional tools:** `command -v bat >/dev/null && export MANPAGER=...`. Never assume Homebrew tools are present.
 - **Cache expensive shell-outs once:** see `BREW_PREFIX` in `config/zsh/env`, reused by `plugins`, `completion`, `homebrew`.
 - **XDG everywhere:** `HISTFILE="$XDG_STATE_HOME/zsh/history"`, `PSQLRC="$XDG_CONFIG_HOME/psql/psqlrc"`, etc. New tool configs go under `$XDG_CONFIG_HOME/<tool>/`.

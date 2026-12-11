@@ -327,7 +327,7 @@ Markdown tables auto-align as you type `|`.
 | --- | --- |
 | `rcup` | After pulling changes, or adding a new file to the repo |
 | `env RCRC=$HOME/Workspaces/dotfiles/rcrc rcup` | First install only |
-| `scripts/precommit` | **Required** after editing `hooks/`, `local/bin/`, `scripts/`, or `config/zsh/` |
+| `mise run lint` | **Required** after editing `hooks/`, `local/bin/`, `.mise/tasks/`, or `config/zsh/` |
 | `exec zsh` | Reload the shell after a config change |
 | `prefix r` | Reload tmux config |
 | `:PlugInstall` | After adding to `vimrc.bundles` |

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
+#MISE description="shfmt + shellcheck over hooks, local/bin, tasks, and zsh modules"
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
-
-bash_files=(hooks/* local/bin/* scripts/*)
+bash_files=(hooks/* local/bin/* .mise/tasks/*)
 
 # aliases/ is a directory of category modules; collect files only so the
 # linters below are never handed a directory.
